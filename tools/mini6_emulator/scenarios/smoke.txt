@@ -1,0 +1,13 @@
+# Smoke test: STOMP toggles, NAVI navigation, GX-100 panel change, back to STOMP.
+# Run: python3 tools/mini6_emulator/emulator.py --script-file tools/mini6_emulator/scenarios/smoke.txt
+2          # FX 1 on  -> CC 64=127
+2          # FX 1 off -> CC 64=0
+1          # enter NAVI (RQ1 current memory)
+6          # patch +   -> PC 2
+3          # bank +    -> PC 6
+5          # patch -   -> PC 5
+2          # bank -    -> PC 1
+2          # bank - at limit stays PC 1
+gx pc 37   # memory changed on the GX-100 itself
+6          # patch +   -> PC 38
+4          # back to STOMP

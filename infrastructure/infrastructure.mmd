@@ -1,0 +1,98 @@
+%% PySwitch – infrastructure for the Mini6 + GX-100 rig
+%% Render with any Mermaid viewer (VS Code "Markdown Preview Mermaid", mermaid.live, GitHub).
+flowchart LR
+
+    %% ---------------------------------------------------------------- AUDIO
+    subgraph AUDIO["Audio signal chain"]
+        direction LR
+        GTR(["Guitar"])
+        subgraph BOSS_A["BOSS GX-100 (Boss)"]
+            B_IN["INPUT"]
+            B_FX["Effects chain<br/>(FX Items 1..n)"]
+            B_SEND["SEND"]
+            B_RET["RETURN"]
+            B_OUT["MAIN OUT"]
+        end
+        TONEX["Tonex pedal (Tonex)<br/>amp/cab model"]
+        MIX(["Mixer"])
+
+        GTR -->|instrument cable| B_IN --> B_FX
+        B_FX --> B_SEND -->|send| TONEX -->|return| B_RET --> B_FX
+        B_FX --> B_OUT -->|line| MIX
+    end
+
+    %% ---------------------------------------------------------------- MIDI
+    subgraph MIDI["MIDI routing (DIN 5-pin, channel 1)"]
+        direction LR
+        M6_OUT["Mini6 MIDI OUT<br/>(UART TX GP17)"]
+        M6_IN["Mini6 MIDI IN<br/>(UART RX GP16)"]
+        GX_IN["GX-100 MIDI IN"]
+        GX_OUT["GX-100 MIDI OUT"]
+
+        M6_OUT -->|"CC 64-67 stomps (127/0)<br/>PC 0-99 memory select<br/>SysEx RQ1 current memory (entering NAVI)<br/>SysEx RQ1 FX Item 1-4 ON/OFF (after PC)"| GX_IN
+        GX_OUT -->|"PC on memory change<br/>CC echo (ASSIGN feedback)<br/>SysEx DT1 replies"| M6_IN
+    end
+
+    %% ---------------------------------------------------------------- FIRMWARE
+    subgraph MINI6["PaintAudio MIDI Captain Mini6 (Mini6) – RP2040 / CircuitPython"]
+        direction TB
+        BOOT["boot.py<br/>USB drive off unless SW1 held at boot"]
+        CODE["code.py → pyswitch.process"]
+        CFG["config.py<br/>deviceProfile = gx100"]
+        COMM["communication_gx100.py<br/>MidiRouting DIN ⇄ APPLICATION<br/>out_channel 0 (= MIDI ch 1)"]
+        INP["inputs_gx100.py<br/>STOMP / NAVI modes"]
+        DISP["display.py<br/>header/footer labels, status, wallpaper"]
+
+        subgraph LIB["lib/pyswitch"]
+            CTRL["controller.Controller<br/>tick loop"]
+            MIDIC["controller.midi.MidiController"]
+            CLIENT["controller.client.Client<br/>(request / set / publish)"]
+            GXC["clients.boss.gx100<br/>actions.py + mappings.py"]
+            LOCAL["clients.local<br/>BINARY_SWITCH, ModeSelector"]
+            UI["ui.UiController"]
+            HW["hardware: pa_midicaptain(_mini_6)<br/>AdafruitDinMidiDevice, Switch, NeoPixel, ST7789"]
+        end
+
+        SW["6 footswitches<br/>1, 2, 3 / A(4), B(5), C(6)"]
+        LED["18 NeoPixels (GP7)"]
+        TFT["240×240 ST7789 TFT"]
+
+        BOOT --> CODE --> CFG
+        CODE --> COMM --> MIDIC
+        CODE --> INP --> CTRL
+        CODE --> DISP --> UI
+        CTRL --> CLIENT --> MIDIC
+        INP --> GXC & LOCAL
+        GXC --> CLIENT
+        CTRL --> UI --> TFT
+        CTRL --> LED
+        SW --> HW --> CTRL
+        MIDIC --> HW
+    end
+
+    HW -.->|UART 31250 baud| M6_OUT
+    M6_IN -.->|UART 31250 baud| HW
+    GX_IN -.- BOSS_A
+    GX_OUT -.- BOSS_A
+
+    %% ---------------------------------------------------------------- DEV
+    subgraph DEV["Development workstation"]
+        direction TB
+        REPO["Repo: content/ (firmware)"]
+        TESTS["Unit tests<br/>test/pyswitch (unittest)"]
+        EMU["Mini6 emulator<br/>tools/mini6_emulator<br/>+ virtual GX-100"]
+        COPY["copy_to_midicaptain.sh"]
+        REPO --> TESTS --> EMU --> COPY
+    end
+
+    COPY -->|"USB mass storage<br/>/media/$USER/MIDICAPTAIN"| BOOT
+
+    %% ---------------------------------------------------------------- STYLES
+    classDef audio fill:#fde2e2,stroke:#c0392b,color:#000
+    classDef midi fill:#e2ecfd,stroke:#2c5fc0,color:#000
+    classDef fw fill:#e6f7e6,stroke:#2e8b57,color:#000
+    classDef dev fill:#f3e8fd,stroke:#7d3cc0,color:#000
+    class GTR,B_IN,B_FX,B_SEND,B_RET,B_OUT,TONEX,MIX audio
+    class M6_OUT,M6_IN,GX_IN,GX_OUT midi
+    class BOOT,CODE,CFG,COMM,INP,DISP,CTRL,MIDIC,CLIENT,GXC,LOCAL,UI,HW,SW,LED,TFT fw
+    class REPO,TESTS,EMU,COPY dev

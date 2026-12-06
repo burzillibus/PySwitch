@@ -25,16 +25,26 @@ Il testo `STOMP` e' rosso.
 | 5 | FX 3: CC 66, alterna 127/0. |
 | 6 | FX 4: CC 67, alterna 127/0. |
 
-Configurare nella GX-100 gli ASSIGN che ricevono questi CC e, se si desidera
-il feedback LED, fare ritrasmettere alla GX-100 lo stesso CC quando cambia lo
-stato dell'effetto.
+Configurare nella GX-100 gli ASSIGN che ricevono questi CC: ogni CC deve
+comandare il parametro ON/OFF dell'FX Item corrispondente (CC 64 = FX Item 1,
+CC 65 = FX Item 2, CC 66 = FX Item 3, CC 67 = FX Item 4). Se si desidera il
+feedback LED immediato, fare ritrasmettere alla GX-100 lo stesso CC quando
+cambia lo stato dell'effetto.
+
+Dopo ogni cambio memoria (Program Change ricevuto dalla GX-100, oppure inviato
+dalla Mini6 in NAVI) la Mini6 legge con richieste SysEx RQ1 lo stato ON/OFF
+degli FX Item 1–4 della nuova memoria e aggiorna i LED 2/3/5/6. Questa lettura
+non invia CC alla GX-100: la successiva pressione invia il valore opposto allo
+stato reale dell'effetto. Fuori dai cambi memoria la Mini6 non interroga la
+GX-100.
 
 ## Modalita' NAVI
 
 Premere 1 per entrare in NAVI. Il testo `NAVI` e' rosso. La navigazione parte
 dalla memoria attuale della GX-100: all'ingresso, la Mini6 la legge
-automaticamente con una richiesta SysEx RQ1 e invia il Program Change della
-memoria richiesta. Il profilo usa `MAP SELECT = FIX`: PC#1–PC#100 corrispondono
+automaticamente con una sola richiesta SysEx RQ1 e invia il Program Change della
+memoria richiesta. In seguito la posizione segue i Program Change ricevuti
+dalla GX-100, senza altre richieste RQ1. Il profilo usa `MAP SELECT = FIX`: PC#1–PC#100 corrispondono
 in ordine alle memorie U01-1–U25-4.
 
 | Pulsante | Funzione | LED |

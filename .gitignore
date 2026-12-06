@@ -7,3 +7,8 @@ screenlog*
 **/memray*
 
 web/apache2-log
+# Release artifacts (zip + install notes)
+artifact/
+
+# Backups of the firmware found on the device before a release
+firmware-backup/

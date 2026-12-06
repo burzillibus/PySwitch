@@ -41,6 +41,13 @@ for file in \
   fi
 done
 
+# Optional files (created by tools/release/release.sh)
+for file in firmware_version.py; do
+  if [ -f "$SOURCE_DIR/$file" ]; then
+    cp -a "$SOURCE_DIR/$file" "$TARGET_DIR/" || fail "Copy failed for $file"
+  fi
+done
+
 echo "[3/4] Copy required fonts and libraries"
 if ! mkdir -p "$TARGET_DIR/fonts" 2>/dev/null; then
   fail "Cannot create fonts folder inside $TARGET_DIR. Check permissions."

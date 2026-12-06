@@ -1,0 +1,9 @@
+# Fix 2 via NAVI PC (use with --no-pc-echo): stomp LEDs follow a NAVI selection.
+2          # FX 1 on in PC 1 -> CC 64=127
+1          # NAVI
+6          # patch + -> PC 2 (FX 1 off there), RQ1 FX reads
+4          # STOMP -> LED 2 OFF
+2          # -> CC 64=127 (FX 1 on in PC 2)
+1          # NAVI
+5          # patch - -> PC 1 (FX 1 on)
+4          # STOMP -> LED 2 RED

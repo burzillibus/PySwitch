@@ -134,6 +134,10 @@ class _SyncStompStatesCallback(Callback):
     def release(self):
         pass
 
+    def update_displays(self):
+        # No LED or label of its own; the Stomp actions show the states.
+        pass
+
     def parameter_changed(self, mapping):
         if mapping == self._memory_change:
             for state in self._states:
@@ -146,8 +150,13 @@ class _SyncStompStatesCallback(Callback):
 
             # Feed the queried FX-item state to the existing CC-based Stomp
             # action. No CC is sent back to the GX-100.
-            value = 127 if mapping.value else 0
-            self._appl.client.publish_value(self._stomps[index], value)
+            # Publish None first: without CC echo the stomp mapping can still
+            # hold the same value as before the user's last toggle, and the
+            # Stomp action only re-evaluates its state on a value change.
+            # use_internal_state ignores the None itself.
+            stomp = self._stomps[index]
+            self._appl.client.publish_value(stomp, None)
+            self._appl.client.publish_value(stomp, 127 if mapping.value else 0)
             return
 
 
@@ -205,22 +214,35 @@ class _NaviMemoryChangeCallback(Callback):
         super().init(appl, listener)
         self._appl = appl
 
+    def update(self):
+        # The base Callback requests all mappings on every tick, which would
+        # poll the GX-100 with RQ1 constantly. The current memory is read only
+        # by SYNC_GX100_MEMORY when NAVI is entered; afterwards Program Changes
+        # keep it up to date (see parameter_changed).
+        pass
+
+    def parameter_changed(self, mapping):
+        if mapping == self._pc_memory and self._pc_memory.value is not None:
+            # A memory selected on the GX-100 itself replaces the RQ1 value.
+            self._memory.value = self._pc_memory.value
+        super().parameter_changed(mapping)
+
     def push(self):
         current = self._memory.value
-        if current is not None:
-            target = _clamp(current + self._delta, 0, _MAX_MEMORY)
-            # Keep locally selected memory in sync until GX-100 feedback arrives.
-            self._memory.value = target
-            self._pc_memory.value = target
-            self._appl.client.set(self._memory_select, target)
-            return
+        if current is None:
+            current = self._pc_memory.value
+            if current is None:
+                return
 
-        current_pc = self._pc_memory.value
-        if current_pc is None:
-            return
-        target_pc = _clamp(current_pc + self._delta, 0, _MAX_MEMORY)
-        self._pc_memory.value = target_pc
-        self._appl.client.set(self._memory_select, target_pc)
+        target = _clamp(current + self._delta, 0, _MAX_MEMORY)
+        # Keep locally selected memory in sync until GX-100 feedback arrives.
+        self._memory.value = target
+        self._appl.client.set(self._memory_select, target)
+
+        # Publish the selection as if the GX-100 had echoed the PC, so the
+        # memory display and the stomp sync follow even without PC echo.
+        # No MIDI message is sent by this.
+        self._appl.client.publish_value(self._pc_memory, target)
 
     def release(self):
         pass
