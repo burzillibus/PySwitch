@@ -1,5 +1,8 @@
 # Fix 1: idle in STOMP then NAVI must not poll the GX-100 with RQ1.
-# Expect: no MIDI during the first wait, exactly one RQ1 00 00 00 00 after '1', none during the second wait.
+# The startup sync (RQ1 current memory + ASSIGN 1..20 + FX Items 3/5/7 of U01-1)
+# runs during boot, before the first command.
+# Expect: no MIDI from the Mini6 during the first wait, exactly one RQ1 00 00 00 00
+# after '1', none during the second wait (Active Sensing only, hidden).
 wait 2     # idle STOMP
 1          # enter NAVI -> exactly one RQ1 current memory, display "GX PC n"
 wait 2     # idle NAVI -> no further RQ1

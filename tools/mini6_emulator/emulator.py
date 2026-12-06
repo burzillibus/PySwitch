@@ -17,7 +17,14 @@ Commands (interactive or in a script, separated by ';' or new lines):
   hold N SEC      hold footswitch N for SEC seconds
   down N / up N   press / release footswitch N
   gx pc N         GX-100 front panel selects memory PC N (1..100) and transmits it
-  gx fx N         GX-100 front panel toggles FX Item N
+  gx fx N         GX-100 front panel toggles FX Item N (transmits CCs ASSIGNed to its ON/OFF)
+  gx assign SLOT CC FXITEM [TARGET]
+                  current memory: ASSIGN SLOT (1..20) = SOURCE CC, TARGET_FX_ITEM FXITEM,
+                  TARGET (default 1 = EFFECT ON/OFF), MODE TOGGLE. FXITEM 0 disables the slot
+  gx burst N N .. GX-100 front panel selects several memories back to back (no pause)
+  gx latency MS   GX-100 reply/transmit latency in milliseconds (default 0)
+  gx off          GX-100 powered off: no replies, no Active Sensing
+  gx on           GX-100 powered on: Active Sensing resumes, memory kept, no PC sent
   gx state        print GX-100 state
   wait SEC        let the firmware run for SEC seconds
   show            print display, LEDs and recent MIDI
@@ -48,6 +55,7 @@ class Emulator:
         self.bus = shims.HardwareBus()
         self.midi_log = []
         self.color = sys.stdout.isatty() and not args.no_color
+        self.json_mode = args.json
         shims.install(self.bus)
 
         if args.midi_port:
@@ -59,6 +67,9 @@ class Emulator:
                 pc_echo = not args.no_pc_echo,
                 cc_echo = not args.no_cc_echo,
                 log = self._log,
+                powered = not args.gx_off,
+                show_as = args.show_as,
+                latency = args.gx_latency / 1000.0,
             )
             self.bus.peer = self.gx
 
@@ -170,8 +181,29 @@ class Emulator:
         elif parts[0] == "fx":
             self.gx.toggle_fx(int(parts[1]))
             self.run_for(0.3)
+        elif parts[0] == "assign":
+            slot, cc, item = int(parts[1]), int(parts[2]), int(parts[3])
+            target = int(parts[4]) if len(parts) > 4 else 1
+            if not 1 <= slot <= 20 or not 0 <= item <= 20:
+                raise ValueError()
+            self.gx.set_assign(slot, cc, item, target)
+            self._log("GX", "ASSIGN %d = CC %d -> FX %d target %d (memory PC %d, not transmitted)"
+                      % (slot, cc, item, target, self.gx.memory + 1))
+        elif parts[0] == "burst":
+            for pc in parts[1:]:
+                self.gx.select_memory(int(pc) - 1)
+            self.run_for(0.3)
+        elif parts[0] == "latency":
+            self.gx.latency = float(parts[1]) / 1000.0
+        elif parts[0] == "off":
+            self.gx.power_off()
+            self.run_for(0.3)
+        elif parts[0] == "on":
+            self.gx.power_on()
+            self.run_for(0.3)
         elif parts[0] == "state":
-            print("GX-100: " + self.gx.state_text())
+            # stderr in --json mode keeps stdout parseable
+            print("GX-100: " + self.gx.state_text(), file = sys.stderr if self.json_mode else sys.stdout)
         else:
             raise ValueError()
 
@@ -192,8 +224,16 @@ class Emulator:
             ],
             "leds": leds,
             "gx100": None if not self.gx else {
+                "powered": self.gx.powered,
                 "memory_pc": self.gx.memory + 1,
-                "fx_on": [i + 1 for i, s in enumerate(self.gx._fx_states()[:4]) if s],
+                "fx_on": [i for i in range(1, 21) if self.gx.fx_on(i)],
+                # CC -> FX Item it switches ON/OFF (None = no ASSIGN) and its state
+                "cc": {
+                    str(cc): {"fx": self.gx.cc_item(cc),
+                              "on": bool(self.gx.cc_item(cc) and self.gx.fx_on(self.gx.cc_item(cc)))}
+                    for cc in (64, 65, 66, 67)
+                },
+                "active_sensing_sent": self.gx.active_sensing_sent,
             },
             "midi": [{"t": t, "dir": d, "msg": m} for (t, d, m) in self.midi_log],
         }
@@ -213,6 +253,8 @@ class Emulator:
             out.append("│ " + "   ".join(cells))
         if self.gx:
             out.append("├─ GX-100: " + self.gx.state_text())
+            if not self.gx.show_as:
+                out.append("│  (Active Sensing FE every 250 ms while on: %d sent, hidden; --show-as to log)" % self.gx.active_sensing_sent)
         new = self.midi_log[midi_since:]
         if new:
             out.append("├─ MIDI " + "─" * 39)
@@ -344,6 +386,9 @@ def main():
     parser.add_argument("--gx-memory", type = int, default = 1, help = "initial GX-100 memory as PC number 1..100")
     parser.add_argument("--no-pc-echo", action = "store_true", help = "GX-100 does not transmit PC after a received PC")
     parser.add_argument("--no-cc-echo", action = "store_true", help = "GX-100 does not transmit CC feedback")
+    parser.add_argument("--gx-off", action = "store_true", help = "start with the virtual GX-100 powered off (use 'gx on')")
+    parser.add_argument("--gx-latency", type = float, default = 0, help = "GX-100 reply latency in ms (default 0)")
+    parser.add_argument("--show-as", action = "store_true", help = "log every Active Sensing byte (hidden by default)")
     parser.add_argument("--midi-port", help = "use a real MIDI port (substring of its name) instead of the virtual GX-100")
     parser.add_argument("--no-color", action = "store_true")
     args = parser.parse_args()

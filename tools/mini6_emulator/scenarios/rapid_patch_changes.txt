@@ -1,0 +1,16 @@
+# Rapid patch changes: a new sync supersedes the running one, stale replies are dropped.
+# A 30 ms GX-100 latency makes every sync (up to 24 RQ1/DT1 round trips) slower than a tap.
+# Also run with --no-pc-echo.
+gx latency 30
+1          # NAVI
+6
+6
+6
+6          # PC 2..5 while the previous syncs are still running
+wait 2
+4          # STOMP, PC 5: CC64->FX13 on, CC65->FX14 on, CC66->FX15 off, CC67->FX16 on
+           # -> LED 2 RED, 3 GREEN, B OFF, C ORANGE
+gx burst 9 10 11   # panel: three memories back to back
+wait 2     # PC 11: CC64->FX11 on, CC65->FX12 on, CC66->FX13 off, CC67->FX14 on
+           # -> LED 2 RED, 3 GREEN, B OFF, C ORANGE
+gx state

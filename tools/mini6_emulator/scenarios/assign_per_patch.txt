@@ -1,0 +1,13 @@
+# CC 64..67 point at different FX Items in each patch (per-patch ASSIGNs).
+# U01-1: CC64->FX3 on, CC65->FX5 off, CC66->FX7 on, CC67 none  -> LED 2 RED, 3 OFF, B BLUE, C OFF
+gx state
+gx pc 2    # U01-2: slot 1 CC65 SW OFF (ignored), slot 5 CC67->FX4 on, slot 9 CC64->FX1 off, slot 12 CC66->FX2 on
+           # -> LED 2 OFF, 3 OFF, B BLUE, C ORANGE (all 20 slots read, CC65 has no ASSIGN)
+2          # CC 64=127 -> GX ASSIGN 9 switches FX 1 ON, LED 2 RED
+gx state
+gx pc 1    # back to U01-1 -> LED 2 RED, 3 OFF, B BLUE, C OFF
+gx assign 4 67 9   # edit U01-1: ASSIGN 4 = CC67 -> FX 9 ON/OFF (FX 9 is off)
+gx fx 9    # panel: FX 9 on -> GX transmits CC 67=127 -> LED C ORANGE
+gx pc 3    # U01-3: CC64->FX1 parameter (not ON/OFF), CC65->FX2 on, CC66->FX3 off, CC67->FX4 on
+           # -> LED 2 OFF, 3 GREEN, B OFF, C ORANGE
+gx pc 1    # U01-1 with the edited ASSIGN 4 (the model keeps edits per memory) -> C ORANGE (FX 9 on)

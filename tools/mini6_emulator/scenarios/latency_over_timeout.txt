@@ -1,0 +1,7 @@
+# GX-100 replies slower than the 500 ms reply timeout.
+# Expect: resends, late duplicates ignored, sync completes or stops; never endless polling.
+gx latency 700
+gx pc 10   # PC 10: LED 2 OFF, 3 GREEN, B BLUE, C OFF if the sync completes
+wait 15
+gx latency 0
+wait 3     # no RQ1 here

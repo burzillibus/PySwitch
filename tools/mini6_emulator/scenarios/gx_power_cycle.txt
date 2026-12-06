@@ -1,0 +1,10 @@
+# GX-100 switched off and on while the Mini6 runs.
+# Changes made while it is off (here: memory and an effect, not transmitted)
+# stand for a power-up into a different state than the Mini6 shows.
+gx off     # Active Sensing stops
+wait 3     # no RQ1 while the GX-100 is off
+gx pc 2    # (off: not transmitted) GX-100 now on U01-2
+gx fx 1    # (off: not transmitted) FX 1 on in U01-2
+gx on      # Active Sensing resumes after the gap -> RQ1 current memory + ASSIGN sync of U01-2
+wait 1     # display "GX PC 2"; LED 2 RED (CC64->FX1 on), 3 OFF (no ASSIGN), B BLUE, C ORANGE
+wait 3     # no further RQ1

@@ -4,8 +4,10 @@
 # Stomp is the default. Key 1 enters Navi; in Navi, keys 2/3 select the
 # previous/next bank and keys 5/6 select the previous/next patch. Key 4
 # returns to Stomp. Navigation follows Program Changes received from the GX-100.
-# After each memory change, the ON/OFF states of FX Items 1..4 are read from the
-# GX-100 (RQ1) and shown on the stomp LEDs of keys 2/3/5/6 (CC 64..67).
+# After each memory change, at startup and when the GX-100 is switched on, the
+# current memory's ASSIGNs are read (RQ1): for CC 64..67 (keys 2/3/5/6) the FX
+# Item whose ON/OFF they switch is found and its state is shown on the stomp LED.
+# A CC without such an ASSIGN in the memory is shown OFF.
 ##############################################################################################################################################
 
 from pyswitch.clients.boss.gx100.actions import (
@@ -49,7 +51,8 @@ Inputs = [
             SELECT_MODE(_MODE, _NAVI),
             SYNC_GX100_MEMORY(display = DISPLAY_RIG_NAME, color = Colors.RED),
             NAVI_MODE_INDICATOR(color = Colors.WHITE, id = _NAVI, enable_callback = _MODE),
-            # No LEDs, no display, no MIDI on push: only follows memory changes.
+            # No LEDs, no display, no MIDI on push: aligns the stomps with the
+            # GX-100 ASSIGNs at memory changes, startup and GX-100 power on.
             SYNC_GX100_STOMPS([64, 65, 66, 67]),
         ],
     },

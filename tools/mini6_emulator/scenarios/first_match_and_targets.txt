@@ -1,0 +1,7 @@
+# First matching ASSIGN wins, non-ON/OFF targets and late slots.
+gx assign 1 65 7     # U01-1 slot 1: CC65 -> FX 7 (on); slot 2 CC65 -> FX 5 (off) is now the second match
+gx assign 3 66 4 5   # slot 3: CC66 -> FX 4 target 5 (a parameter, not ON/OFF)
+gx assign 20 67 3    # slot 20: CC67 -> FX 3 (on), last slot
+gx pc 1              # resync: LED 2 OFF (CC64 no longer ASSIGNed), 3 GREEN (FX 7 on, first match),
+wait 1               #         B OFF (target not ON/OFF), C ORANGE (slot 20 -> FX 3 on); no CC sent
+3                    # CC 65=0 -> FX 7 off (and FX 5 stays off), LED 3 OFF
