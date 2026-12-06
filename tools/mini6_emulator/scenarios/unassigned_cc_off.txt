@@ -1,0 +1,9 @@
+# CCs without an EFFECT ON/OFF ASSIGN in the patch are shown OFF after each sync.
+# U01-1: CC67 has no ASSIGN.
+6          # CC 67=127: GX logs "no ASSIGN"; LED C ORANGE (local latch only)
+gx pc 1    # same memory selected again on the panel -> sync: LED C OFF
+gx pc 3    # U01-3: CC64 is ASSIGNed to an FX 1 parameter (target 2), FX 1 is on -> LED 2 OFF anyway
+2          # CC 64=127: GX logs "target 2 (not ON/OFF)", FX 1 unchanged; LED 2 RED (local latch)
+gx pc 3    # resync -> LED 2 OFF
+gx assign 2 65 0   # disable ASSIGN 2 (CC65 -> FX 2) in U01-3
+gx pc 3    # resync -> LED 3 OFF although FX 2 is on

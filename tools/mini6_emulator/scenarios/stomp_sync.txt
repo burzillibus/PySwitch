@@ -1,7 +1,9 @@
-# Fix 2: stomp LEDs follow memory changes (SYNC_GX100_STOMPS).
+# Fix 2: stomp LEDs follow memory changes (SYNC_GX100_STOMPS through the ASSIGNs).
 # Also run with --no-cc-echo and --no-pc-echo.
-2          # FX 1 on in PC 1 -> CC 64=127, LED 2 RED
-gx pc 10   # panel: memory without FX 1 -> RQ1 10 00 11/13/15/17 01, LED 2 OFF, no CC sent
-2          # FX 1 on in PC 10 -> CC 64=127
-2          # FX 1 off in PC 10 -> CC 64=0
-gx pc 1    # back to PC 1 (FX 1 on) -> LED 2 RED
+# U01-1 at boot: LED 2 RED (CC64->FX3 on)
+2          # CC 64=0 -> FX 3 off, LED 2 OFF
+gx pc 10   # panel: PC 10 -> RQ1 ASSIGN 1..4 (all CCs found, no slot 5..20) + FX 8/9/10/11
+           # CC64->FX8 off, CC65->FX9 on, CC66->FX10 on, CC67->FX11 off: LED 2 OFF, 3 GREEN, B BLUE, C OFF; no CC sent
+2          # CC 64=127 -> FX 8 on, LED 2 RED
+2          # CC 64=0   -> FX 8 off, LED 2 OFF
+gx pc 1    # back to PC 1: FX 3 still off -> LED 2 OFF, 3 OFF, B BLUE, C OFF

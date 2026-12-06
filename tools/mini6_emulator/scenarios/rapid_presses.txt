@@ -1,16 +1,18 @@
 # Rapid repeated presses in STOMP and NAVI.
+# U01-1 at boot: CC64 -> FX 3 (on), CC67 has no ASSIGN.
 2
 2
 2
 2
-2          # CC 64 = 127,0,127,0,127 -> LED 2 RED
+2          # CC 64 = 0,127,0,127,0 -> FX 3 off, LED 2 OFF
 6
 6
-6          # CC 67 = 127,0,127 -> LED C ORANGE
+6          # CC 67 = 127,0,127 (no ASSIGN on the GX-100) -> LED C ORANGE (local latch)
 1          # NAVI
 6
 6
 6
 6
-6          # PC 2..6
-4          # STOMP: FX 1 LED stays as in PC 6 (off)
+6          # PC 2..6, one ASSIGN sync per PC (superseded while still running)
+4          # STOMP, PC 6: CC64->FX16 on, CC65->FX17 off, CC66->FX18 on, CC67->FX19 on
+           # -> LED 2 RED, 3 OFF, B BLUE, C ORANGE

@@ -1,4 +1,13 @@
-# Mini6 / BOSS GX-100 (unreleased)
+# Mini6 / BOSS GX-100 26.12.002
+- Features:
+    - Stomp LEDs (keys 2/3/5/6, CC 64-67) are aligned with the GX-100 through the per-patch ASSIGNs: at every memory change the Mini6 reads ASSIGN 1-20 of the temporary memory (RQ1, 15 bytes each, one request at a time, stops early once all four CCs are found), takes for each CC the first ASSIGN with SW ON, SOURCE = that CC and TARGET = EFFECT ON/OFF, then reads that FX Item's OFF/ON. CCs without such an ASSIGN are shown OFF. Replaces the fixed "CC 64-67 = FX Items 1-4" assumption. No CC is sent.
+    - Startup in any order: at boot the Mini6 reads the GX-100 current memory (NAVI and display follow) and runs the sync; without an answer it retries every 3 s. When the GX-100 Active Sensing resumes after a gap of more than 1 s (GX-100 switched on while the Mini6 runs) the sync runs again. No requests while the GX-100 is off, no periodic polling once synced.
+    - A new memory change supersedes a running sync; replies of superseded requests are dropped.
+- Emulator: per-memory ASSIGN tables and temporary memory byte map (RQ1 for any address inside it), CCs applied through the ASSIGNs, Active Sensing every 250 ms, commands `gx off`, `gx on`, `gx assign`, `gx burst`, `gx latency`, flags `--gx-off`, `--gx-latency`, `--show-as`; new scenarios startup_gx_first, startup_mini6_first, gx_power_cycle, assign_per_patch, unassigned_cc_off, rapid_patch_changes.
+- GX-100 setup now required: in each patch an ASSIGN with SOURCE CC#64..67, TARGET "ON/OFF" of the desired effect, MODE TOGGLE; MEMORY MIDI PC transmission on.
+
+
+# Mini6 / BOSS GX-100 26.12.001
 - Bug fixes:
     - NAVI actions no longer poll the GX-100 with the RQ1 "current memory" request on every update tick (it was sent about every 200 ms in STOMP and NAVI). RQ1 current memory is now sent only when key 1 enters NAVI; afterwards navigation follows received Program Changes.
     - Stomp states (keys 2/3/5/6, CC 64-67) now follow memory changes: after each Program Change (received from the GX-100, or sent by the Mini6 in NAVI) the ON/OFF states of FX Items 1-4 are read via RQ1 and shown on the LEDs, without sending any CC. Requires CC 64-67 to be assigned to the ON/OFF of FX Items 1-4 on the GX-100.

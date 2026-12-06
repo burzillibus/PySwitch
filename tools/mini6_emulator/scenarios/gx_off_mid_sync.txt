@@ -1,0 +1,12 @@
+# GX-100 switched off while an ASSIGN sync is running (it never answers the reads).
+# Expect: the read in flight is resent twice at 500 ms, then the Mini6 gives up:
+# no further RQ1 while the GX-100 stays off (no endless polling).
+# After 'gx on' the Active Sensing gap triggers RQ1 current memory + a full resync of PC 2.
+gx latency 40
+1          # NAVI
+6          # PC 2 -> ASSIGN sync starts (40 ms per round trip)
+gx off     # mid-sync
+wait 4     # at most 2 resends, then silence
+gx on      # Active Sensing resumes -> RQ1 00 00 00 00, ASSIGN sync of U01-2
+wait 3
+4          # STOMP: LED 2 OFF, 3 OFF, B BLUE, C ORANGE (U01-2)

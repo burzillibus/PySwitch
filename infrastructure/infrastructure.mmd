@@ -29,8 +29,8 @@ flowchart LR
         GX_IN["GX-100 MIDI IN"]
         GX_OUT["GX-100 MIDI OUT"]
 
-        M6_OUT -->|"CC 64-67 stomps (127/0)<br/>PC 0-99 memory select<br/>SysEx RQ1 current memory (entering NAVI)<br/>SysEx RQ1 FX Item 1-4 ON/OFF (after PC)"| GX_IN
-        GX_OUT -->|"PC on memory change<br/>CC echo (ASSIGN feedback)<br/>SysEx DT1 replies"| M6_IN
+        M6_OUT -->|"CC 64-67 stomps (127/0)<br/>PC 0-99 memory select<br/>SysEx RQ1 current memory (startup, GX-100 on, entering NAVI; retry 3 s)<br/>SysEx RQ1 ASSIGN 1-20, 15 B each (after PC / startup)<br/>SysEx RQ1 OFF/ON of the ASSIGNed FX Items"| GX_IN
+        GX_OUT -->|"PC on memory change<br/>CC echo (ASSIGN feedback)<br/>SysEx DT1 replies<br/>Active Sensing FE ~250 ms (power-on detection)"| M6_IN
     end
 
     %% ---------------------------------------------------------------- FIRMWARE

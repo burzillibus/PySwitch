@@ -1,0 +1,10 @@
+# Startup with the GX-100 already on (default). Also run with --gx-memory 2.
+# During boot the Mini6 sends RQ1 00 00 00 00 (current memory), then reads
+# ASSIGN 1..20 (RQ1 10 00 02 00 .. 10 00 0B 40, 15 bytes each) and the OFF/ON
+# of the FX Items found. No CC is sent.
+# Expect (PC 1 = U01-1): display "GX PC 1"; LED 2 RED (CC64->FX3 on), 3 OFF (CC65->FX5 off),
+#   B BLUE (CC66->FX7 on), C OFF (CC67 has no ASSIGN).
+# Expect (--gx-memory 2 = U01-2): "GX PC 2"; LED 2 OFF, 3 OFF, B BLUE, C ORANGE.
+# No RQ1 during the wait.
+wait 2
+gx state
