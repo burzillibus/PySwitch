@@ -39,6 +39,7 @@ def _load_profile():
     actions.NAVI_PATCH_DOWN = lambda **kwargs: {"patch_down": kwargs}
     actions.NAVI_PATCH_UP = lambda **kwargs: {"patch_up": kwargs}
     actions.SYNC_GX100_MEMORY = lambda **kwargs: {"sync_memory": kwargs}
+    actions.SYNC_GX100_STOMPS = lambda controls: {"sync_stomps": controls}
 
     binary = ModuleType("pyswitch.clients.local.actions.binary_switch")
     binary.BINARY_SWITCH = lambda **kwargs: kwargs
@@ -123,6 +124,7 @@ class TestGx100InputsProfile(unittest.TestCase):
         self.assertEqual(key_1["assignment"], self.keys[0])
         self.assertEqual(key_1["actions"][0]["target"], "navi")
         self.assertEqual(key_1["actions"][1]["sync_memory"]["display"], "DISPLAY_RIG_NAME")
+        self.assertEqual(len(key_1["actions"]), 4)
         self.assertEqual(key_4["assignment"], self.keys[5])
         self.assertEqual(key_4["actions"][0]["mode_indicator"]["color"], _Colors.WHITE)
         self.assertEqual(key_4["actions"][0]["mode_indicator"]["id"], "stomp")
@@ -146,3 +148,14 @@ class TestGx100InputsProfile(unittest.TestCase):
         self.assertEqual(actions[4][1]["patch_down"]["id"], "navi")
         self.assertEqual(actions[5][1]["patch_up"]["id"], "navi")
         self.assertEqual(actions[2][2]["received_memory"]["color"], _Colors.RED)
+
+    def test_stomp_states_follow_memory_changes_for_the_four_stomp_ccs(self):
+        sync = [
+            action
+            for input_definition in self.profile.Inputs
+            for action in input_definition["actions"]
+            if isinstance(action, dict) and "sync_stomps" in action
+        ]
+
+        self.assertEqual(len(sync), 1)
+        self.assertEqual(sync[0]["sync_stomps"], [64, 65, 66, 67])

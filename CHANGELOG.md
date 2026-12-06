@@ -1,3 +1,9 @@
+# Mini6 / BOSS GX-100 (unreleased)
+- Bug fixes:
+    - NAVI actions no longer poll the GX-100 with the RQ1 "current memory" request on every update tick (it was sent about every 200 ms in STOMP and NAVI). RQ1 current memory is now sent only when key 1 enters NAVI; afterwards navigation follows received Program Changes.
+    - Stomp states (keys 2/3/5/6, CC 64-67) now follow memory changes: after each Program Change (received from the GX-100, or sent by the Mini6 in NAVI) the ON/OFF states of FX Items 1-4 are read via RQ1 and shown on the LEDs, without sending any CC. Requires CC 64-67 to be assigned to the ON/OFF of FX Items 1-4 on the GX-100.
+
+
 # PySwitch v2.4.9
 - Features
     - Added Hardware definitions for using the EXP pedal inputs to connect switches instead.

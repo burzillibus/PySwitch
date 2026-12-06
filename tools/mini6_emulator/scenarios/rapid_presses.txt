@@ -1,0 +1,16 @@
+# Rapid repeated presses in STOMP and NAVI.
+2
+2
+2
+2
+2          # CC 64 = 127,0,127,0,127 -> LED 2 RED
+6
+6
+6          # CC 67 = 127,0,127 -> LED C ORANGE
+1          # NAVI
+6
+6
+6
+6
+6          # PC 2..6
+4          # STOMP: FX 1 LED stays as in PC 6 (off)

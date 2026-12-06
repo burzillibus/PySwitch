@@ -1,0 +1,8 @@
+# NAVI navigation and limits. Run with --gx-memory 1 (low limit) or --gx-memory 100 (high limit), also with --no-pc-echo.
+1          # enter NAVI
+2          # bank -
+5          # patch -
+3          # bank +
+6          # patch +
+6          # patch +
+3          # bank +

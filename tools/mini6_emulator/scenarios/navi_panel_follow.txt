@@ -1,0 +1,7 @@
+# Memory changed on the GX-100 panel while in NAVI is followed: next patch+ = N+1.
+1          # enter NAVI (RQ1)
+gx pc 37   # panel selects PC 37
+6          # patch + -> PC 38
+gx pc 80   # panel selects PC 80
+2          # bank -  -> PC 76
+wait 2     # idle -> no RQ1
